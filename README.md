@@ -94,8 +94,23 @@ client = httpx_debug.AsyncClient(base_url="https://api.example.com")
 | `on` | `"error"` | `"error"` (status ≥ 400 + exceptions) or `"all"` |
 | `copy` | `False` | also copy the curl command to the clipboard |
 | `redact` | `True` | replace sensitive header values with `<redacted>` |
+| `copy_redact` | follows `redact` | redaction for the *clipboard* copy specifically |
 | `redact_headers` | built-in set | which headers count as sensitive (lowercase) |
 | `file` | `sys.stderr` | where to print |
+
+On the drop-in clients the same options are prefixed: `debug_on`, `debug_copy`, `debug_redact`, `debug_copy_redact`, `debug_redact_headers`, `debug_file`.
+
+### Print safe, copy replayable
+
+The printed command ends up in logs and screenshots — keep it redacted. The clipboard's job is *replaying* the request, which needs real credentials:
+
+```python
+httpx_debug.attach(client, copy=True, copy_redact=False)
+# terminal: Authorization: <redacted>     ← safe to paste in an issue
+# clipboard: Authorization: Bearer sk-…   ← actually runs
+```
+
+Raw copying is always opt-in — remember clipboard managers keep history.
 
 ## Notes
 

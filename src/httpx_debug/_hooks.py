@@ -19,6 +19,7 @@ class _Config:
         redact: bool = True,
         redact_headers: Optional[Iterable[str]] = None,
         file: Optional[IO[str]] = None,
+        copy_redact: Optional[bool] = None,
     ):
         if on not in ("error", "all"):
             raise ValueError(f'on must be "error" or "all", got {on!r}')
@@ -27,6 +28,10 @@ class _Config:
         self.redact = redact
         self.redact_headers = redact_headers
         self.file = file
+        # clipboard redaction follows `redact` unless explicitly overridden;
+        # copy_redact=False keeps printed output safe while the clipboard
+        # gets a replayable command with real credentials
+        self.copy_redact = redact if copy_redact is None else copy_redact
 
 
 def _emit(request: httpx.Request, headline: str, config: _Config) -> None:
@@ -35,7 +40,11 @@ def _emit(request: httpx.Request, headline: str, config: _Config) -> None:
     print(f"# httpx-debug: {headline} ← {request.method} {request.url}", file=out)
     print(curl, file=out)
     if config.copy:
-        _clipboard.copy_text(curl)
+        if config.copy_redact == config.redact:
+            clip = curl
+        else:
+            clip = to_curl(request, redact=config.copy_redact, redact_headers=config.redact_headers)
+        _clipboard.copy_text(clip)
 
 
 def _handle_response(response: httpx.Response, config: _Config) -> None:
@@ -52,6 +61,7 @@ def attach(
     redact: bool = True,
     redact_headers: Optional[Iterable[str]] = None,
     file: Optional[IO[str]] = None,
+    copy_redact: Optional[bool] = None,
 ):
     """Install a response event hook that prints (and optionally copies) the
     curl command for failing requests. Works on httpx.Client and AsyncClient,
@@ -60,7 +70,14 @@ def attach(
     Event hooks cannot observe transport exceptions (timeouts, DNS failures);
     use httpx_debug.Client / httpx_debug.AsyncClient for those.
     """
-    config = _Config(on=on, copy=copy, redact=redact, redact_headers=redact_headers, file=file)
+    config = _Config(
+        on=on,
+        copy=copy,
+        redact=redact,
+        redact_headers=redact_headers,
+        file=file,
+        copy_redact=copy_redact,
+    )
 
     if isinstance(client, httpx.AsyncClient):
 
@@ -94,6 +111,7 @@ def _pop_debug_kwargs(kwargs: dict) -> _Config:
         redact=kwargs.pop("debug_redact", True),
         redact_headers=kwargs.pop("debug_redact_headers", None),
         file=kwargs.pop("debug_file", None),
+        copy_redact=kwargs.pop("debug_copy_redact", None),
     )
 
 
