@@ -106,3 +106,42 @@ def test_output_is_single_command_line_plus_optional_comment():
     curl = to_curl(req)
     command_lines = [l for l in curl.splitlines() if not l.startswith("#")]
     assert len(command_lines) == 1
+
+
+def test_url_userinfo_password_redacted_username_kept():
+    req = httpx.Request("GET", "https://user:s3cret@api.example.com/data")
+    curl = to_curl(req)
+    assert "s3cret" not in curl
+    assert "user" in curl  # username is not a secret
+
+
+def test_url_userinfo_kept_when_redact_false():
+    req = httpx.Request("GET", "https://user:s3cret@api.example.com/data")
+    assert "user:s3cret@" in to_curl(req, redact=False)
+
+
+def test_sensitive_query_param_redacted_case_insensitive():
+    req = httpx.Request(
+        "GET", "https://api.example.com/d?api_key=sk-SECRET&Token=abc&q=hi&page=2"
+    )
+    curl = to_curl(req)
+    assert "sk-SECRET" not in curl
+    assert "abc" not in curl  # Token matched case-insensitively
+    assert "q=hi" in curl  # non-sensitive params preserved
+    assert "page=2" in curl
+
+
+def test_query_secrets_kept_when_redact_false():
+    req = httpx.Request("GET", "https://api.example.com/d?api_key=sk-SECRET")
+    assert "sk-SECRET" in to_curl(req, redact=False)
+
+
+def test_get_with_body_keeps_explicit_method():
+    # curl treats -d as POST unless -X GET is given
+    req = httpx.Request("GET", "https://api.example.com/d", content=b"hi")
+    assert " -X GET " in to_curl(req)
+
+
+def test_body_is_not_redacted_documented_limitation():
+    req = httpx.Request("POST", "https://api.example.com/login", json={"password": "hunter2"})
+    assert "hunter2" in to_curl(req)
