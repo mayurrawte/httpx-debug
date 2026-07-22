@@ -1,7 +1,12 @@
 from importlib.metadata import PackageNotFoundError, version
 
 from httpx_debug._clipboard import copy
-from httpx_debug._curl import DEFAULT_REDACT_HEADERS, REDACTED, to_curl
+from httpx_debug._curl import (
+    DEFAULT_REDACT_HEADERS,
+    DEFAULT_REDACT_PARAMS,
+    REDACTED,
+    to_curl,
+)
 from httpx_debug._hooks import AsyncClient, Client, attach, detach
 
 try:
@@ -18,5 +23,6 @@ __all__ = [
     "AsyncClient",
     "REDACTED",
     "DEFAULT_REDACT_HEADERS",
+    "DEFAULT_REDACT_PARAMS",
     "__version__",
 ]

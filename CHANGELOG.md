@@ -8,14 +8,22 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [0.1.1]
 
+### Security
+- Redaction now covers **URL userinfo passwords** (`https://user:••••@host`) and **sensitive query-string values** (`?api_key=…`, `?token=…`, etc.), not just headers. Previously these were printed and copied verbatim even with `redact=True`.
+
 ### Added
 - `httpx_debug.__version__`, resolved from installed package metadata.
+- `DEFAULT_REDACT_PARAMS` — the set of query-parameter names whose values are redacted.
 - `py.typed` marker so downstream type checkers pick up the library's type hints (PEP 561).
 - Richer PyPI metadata: per-version Python classifiers, `Typing :: Typed`, and Repository/Issues/Changelog project URLs.
 
 ### Changed
+- A GET request that carries a body now emits an explicit `-X GET` (curl otherwise treats `-d` as POST).
 - `release.yml` split into a test gate → publish job, scoping `id-token: write` to the publish step.
 - CI cache keyed on `pyproject.toml` (the lockfile is not committed), removing the `setup-uv` cache warning.
+
+### Notes
+- Request **bodies are still not redacted** — this is documented in the README as a known limitation.
 
 ## [0.1.0]
 
