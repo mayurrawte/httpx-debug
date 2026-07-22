@@ -5,7 +5,19 @@ on:
     tags: ["v*"]
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
+      - run: uv sync
+      - run: uv run pytest -q
+
   publish:
+    needs: test
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -13,6 +25,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync && uv run pytest -q
+        with:
+          enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
       - run: uv build
       - uses: pypa/gh-action-pypi-publish@release/v1
