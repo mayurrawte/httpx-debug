@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import shlex
-from typing import Iterable, Optional, Tuple
+from typing import Any, Iterable, Optional, Tuple
 
 import httpx
 
@@ -105,7 +105,7 @@ def _url_str(url: httpx.URL, redact: bool) -> str:
         url = url.copy_with(username=url.username or "", password=_URL_REDACTED)
     items = url.params.multi_items()
     if any(name.lower() in DEFAULT_REDACT_PARAMS for name, _ in items):
-        redacted = [
+        redacted: list[tuple[str, Any]] = [
             (name, _URL_REDACTED if name.lower() in DEFAULT_REDACT_PARAMS else value)
             for name, value in items
         ]
