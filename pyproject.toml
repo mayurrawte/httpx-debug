@@ -15,13 +15,23 @@ keywords = ["httpx", "curl", "debug", "debugging", "clipboard", "devtools"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Debuggers",
     "Topic :: Internet :: WWW/HTTP",
+    "Typing :: Typed",
 ]
 
 [project.urls]
 Homepage = "https://github.com/mayurrawte/httpx-debug"
+Repository = "https://github.com/mayurrawte/httpx-debug"
+Issues = "https://github.com/mayurrawte/httpx-debug/issues"
+Changelog = "https://github.com/mayurrawte/httpx-debug/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = ["pytest>=8", "pytest-asyncio>=0.24"]
