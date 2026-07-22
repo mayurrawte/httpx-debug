@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import sys
-from typing import IO, Iterable, Optional
+from typing import IO, Any, Dict, Iterable, Optional, Union
 
 import httpx
 
@@ -54,7 +54,7 @@ def _handle_response(response: httpx.Response, config: _Config) -> None:
 
 
 def attach(
-    client,
+    client: Union[httpx.Client, httpx.AsyncClient],
     *,
     on: str = "error",
     copy: bool = False,
@@ -62,7 +62,7 @@ def attach(
     redact_headers: Optional[Iterable[str]] = None,
     file: Optional[IO[str]] = None,
     copy_redact: Optional[bool] = None,
-):
+) -> Union[httpx.Client, httpx.AsyncClient]:
     """Install a response event hook that prints (and optionally copies) the
     curl command for failing requests. Works on httpx.Client and AsyncClient,
     including clients handed to third-party SDKs.
@@ -96,7 +96,7 @@ def attach(
     return client
 
 
-def detach(client) -> None:
+def detach(client: Union[httpx.Client, httpx.AsyncClient]) -> None:
     """Remove hooks previously installed by attach()."""
     client.event_hooks = {
         name: [fn for fn in fns if not getattr(fn, _MARKER, False)]
@@ -104,7 +104,7 @@ def detach(client) -> None:
     }
 
 
-def _pop_debug_kwargs(kwargs: dict) -> _Config:
+def _pop_debug_kwargs(kwargs: Dict[str, Any]) -> _Config:
     return _Config(
         on=kwargs.pop("debug_on", "error"),
         copy=kwargs.pop("debug_copy", False),
@@ -118,11 +118,11 @@ def _pop_debug_kwargs(kwargs: dict) -> _Config:
 class Client(httpx.Client):
     """Drop-in httpx.Client that also reports transport errors as curl."""
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         self._debug = _pop_debug_kwargs(kwargs)
         super().__init__(*args, **kwargs)
 
-    def send(self, request: httpx.Request, **kwargs) -> httpx.Response:
+    def send(self, request: httpx.Request, **kwargs: Any) -> httpx.Response:
         try:
             response = super().send(request, **kwargs)
         except httpx.RequestError as exc:
@@ -135,11 +135,11 @@ class Client(httpx.Client):
 class AsyncClient(httpx.AsyncClient):
     """Drop-in httpx.AsyncClient that also reports transport errors as curl."""
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         self._debug = _pop_debug_kwargs(kwargs)
         super().__init__(*args, **kwargs)
 
-    async def send(self, request: httpx.Request, **kwargs) -> httpx.Response:
+    async def send(self, request: httpx.Request, **kwargs: Any) -> httpx.Response:
         try:
             response = await super().send(request, **kwargs)
         except httpx.RequestError as exc:

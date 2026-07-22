@@ -4,7 +4,7 @@ import base64
 import shutil
 import subprocess
 import sys
-from typing import Union
+from typing import BinaryIO, Union
 
 import httpx
 
@@ -75,7 +75,7 @@ def _osc52_copy(text: str) -> bool:
             pass
 
 
-def _open_tty():
+def _open_tty() -> BinaryIO:
     if sys.platform == "win32":
         raise OSError("OSC 52 fallback not supported on Windows")
     return open("/dev/tty", "wb")

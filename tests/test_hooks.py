@@ -63,7 +63,9 @@ def test_detach_removes_only_our_hook():
 
 def test_attach_copy_flag_copies_curl(monkeypatch):
     copied = {}
-    monkeypatch.setattr("httpx_debug._clipboard.copy_text", lambda t: copied.setdefault("text", t) == t)
+    monkeypatch.setattr(
+        "httpx_debug._clipboard.copy_text", lambda t: copied.setdefault("text", t) == t
+    )
     buf = io.StringIO()
     client = sync_client(lambda req: httpx.Response(500))
     httpx_debug.attach(client, file=buf, copy=True)
