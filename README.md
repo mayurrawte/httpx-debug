@@ -28,7 +28,7 @@ curl -X POST -H 'Authorization: <redacted>' -H 'Content-Type: application/json' 
 [curlify](https://pypi.org/project/curlify/) and friends convert a request object to curl — and that's it. `httpx-debug` is the debugging layer around that:
 
 - **Failure-aware** — attach once, hear about it only when something breaks. No call-site changes.
-- **Secret redaction by default** — `Authorization`, `Cookie`, `X-API-Key`, … become `<redacted>` so you can paste the command into an issue or Slack without leaking credentials.
+- **Secret redaction by default** — sensitive headers (`Authorization`, `Cookie`, `X-API-Key`, …), URL userinfo passwords (`https://user:••••@host`), and sensitive query-string values (`?api_key=…`, `?token=…`) become `<redacted>` so you can paste the command into an issue or Slack without leaking credentials.
 - **Clipboard, even over SSH** — uses `pbcopy`/`xclip`/`wl-copy`/`clip` locally and falls back to the OSC 52 terminal escape, which copies to your *local* clipboard from a remote shell.
 - **Async-first** — works identically with `httpx.Client` and `httpx.AsyncClient`.
 - **Sees exceptions too** — the drop-in `httpx_debug.Client` / `AsyncClient` also capture timeouts and connection errors, not just error status codes.
@@ -114,6 +114,7 @@ Raw copying is always opt-in — remember clipboard managers keep history.
 
 ## Notes
 
+- **Request bodies are not redacted.** A JSON/form body containing a `password`, `client_secret`, etc. is shown verbatim — redaction covers headers, URL userinfo, and query strings only. Review before sharing, or drop the body.
 - Streamed request bodies are never consumed by httpx-debug; the curl output notes `# request body was streamed and is not shown`.
 - Non-UTF-8 bodies are omitted with a byte-count comment.
 - Debug tooling must never break your app: clipboard and hook failures are swallowed.
