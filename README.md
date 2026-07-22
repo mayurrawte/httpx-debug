@@ -1,5 +1,10 @@
 # httpx-debug
 
+[![CI](https://github.com/mayurrawte/httpx-debug/actions/workflows/ci.yml/badge.svg)](https://github.com/mayurrawte/httpx-debug/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/httpx-debug.svg)](https://pypi.org/project/httpx-debug/)
+[![Python versions](https://img.shields.io/pypi/pyversions/httpx-debug.svg)](https://pypi.org/project/httpx-debug/)
+[![License: MIT](https://img.shields.io/pypi/l/httpx-debug.svg)](https://github.com/mayurrawte/httpx-debug/blob/main/LICENSE)
+
 **Reproduce any httpx request — especially the failing ones — as a paste-able curl command.**
 
 Stop print-debugging your HTTP calls:
