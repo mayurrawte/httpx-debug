@@ -11,7 +11,9 @@ def sync_client(handler):
 
 def test_clipboard_redacted_by_default(monkeypatch):
     copied = {}
-    monkeypatch.setattr("httpx_debug._clipboard.copy_text", lambda t: copied.setdefault("text", t) == t)
+    monkeypatch.setattr(
+        "httpx_debug._clipboard.copy_text", lambda t: copied.setdefault("text", t) == t
+    )
     buf = io.StringIO()
     client = sync_client(lambda req: httpx.Response(500))
     httpx_debug.attach(client, file=buf, copy=True)
@@ -22,7 +24,9 @@ def test_clipboard_redacted_by_default(monkeypatch):
 
 def test_copy_redact_false_copies_raw_but_prints_redacted(monkeypatch):
     copied = {}
-    monkeypatch.setattr("httpx_debug._clipboard.copy_text", lambda t: copied.setdefault("text", t) == t)
+    monkeypatch.setattr(
+        "httpx_debug._clipboard.copy_text", lambda t: copied.setdefault("text", t) == t
+    )
     buf = io.StringIO()
     client = sync_client(lambda req: httpx.Response(500))
     httpx_debug.attach(client, file=buf, copy=True, copy_redact=False)
@@ -37,7 +41,9 @@ def test_copy_redact_false_copies_raw_but_prints_redacted(monkeypatch):
 
 def test_debug_client_supports_copy_redact(monkeypatch):
     copied = {}
-    monkeypatch.setattr("httpx_debug._clipboard.copy_text", lambda t: copied.setdefault("text", t) == t)
+    monkeypatch.setattr(
+        "httpx_debug._clipboard.copy_text", lambda t: copied.setdefault("text", t) == t
+    )
     buf = io.StringIO()
     client = httpx_debug.Client(
         transport=httpx.MockTransport(lambda req: httpx.Response(500)),

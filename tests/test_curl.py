@@ -1,5 +1,4 @@
 import httpx
-import pytest
 
 from httpx_debug import to_curl
 
@@ -37,7 +36,9 @@ def test_host_and_content_length_skipped():
 
 
 def test_authorization_redacted_by_default():
-    req = httpx.Request("GET", "https://api.example.com/", headers={"Authorization": "Bearer sk-secret"})
+    req = httpx.Request(
+        "GET", "https://api.example.com/", headers={"Authorization": "Bearer sk-secret"}
+    )
     curl = to_curl(req)
     assert "sk-secret" not in curl
     assert "Authorization: <redacted>" in curl
@@ -55,7 +56,9 @@ def test_redaction_covers_common_secret_headers():
 
 
 def test_redact_false_keeps_secrets():
-    req = httpx.Request("GET", "https://api.example.com/", headers={"Authorization": "Bearer sk-secret"})
+    req = httpx.Request(
+        "GET", "https://api.example.com/", headers={"Authorization": "Bearer sk-secret"}
+    )
     assert "Bearer sk-secret" in to_curl(req, redact=False)
 
 
@@ -104,7 +107,7 @@ def test_streamed_body_noted_not_consumed():
 def test_output_is_single_command_line_plus_optional_comment():
     req = httpx.Request("GET", "https://api.example.com/")
     curl = to_curl(req)
-    command_lines = [l for l in curl.splitlines() if not l.startswith("#")]
+    command_lines = [line for line in curl.splitlines() if not line.startswith("#")]
     assert len(command_lines) == 1
 
 
@@ -121,9 +124,7 @@ def test_url_userinfo_kept_when_redact_false():
 
 
 def test_sensitive_query_param_redacted_case_insensitive():
-    req = httpx.Request(
-        "GET", "https://api.example.com/d?api_key=sk-SECRET&Token=abc&q=hi&page=2"
-    )
+    req = httpx.Request("GET", "https://api.example.com/d?api_key=sk-SECRET&Token=abc&q=hi&page=2")
     curl = to_curl(req)
     assert "sk-SECRET" not in curl
     assert "abc" not in curl  # Token matched case-insensitively
