@@ -5,28 +5,35 @@
 [![Python versions](https://img.shields.io/pypi/pyversions/httpx-debug.svg)](https://pypi.org/project/httpx-debug/)
 [![License: MIT](https://img.shields.io/pypi/l/httpx-debug.svg)](https://github.com/mayurrawte/httpx-debug/blob/main/LICENSE)
 
-**Reproduce any httpx request — especially the failing ones — as a paste-able curl command.**
+**Turn any [httpx](https://www.python-httpx.org/) request — especially a failing one — into a ready-to-paste, secret-redacted `curl` command.**
 
-Stop print-debugging your HTTP calls:
-
-```python
-# before
-print(self._headers())
-print(params)
-print(self.base_url)
-print(path)
-
-# after
-import httpx_debug
-httpx_debug.attach(client)   # failing requests print a ready-to-paste curl command
-```
-
-When a request fails (4xx / 5xx / timeout / connection error), `httpx-debug` prints — and optionally copies to your clipboard — the exact `curl` command that reproduces it, with your secrets redacted:
+Attach `httpx-debug` to a client once. Whenever a request fails — a `4xx`/`5xx` response, a timeout, or a connection error — it prints the exact `curl` that reproduces the call, with your credentials redacted:
 
 ```
 # httpx-debug: 401 Unauthorized ← POST https://api.example.com/v1/users
 curl -X POST -H 'Authorization: <redacted>' -H 'Content-Type: application/json' -d '{"name": "mayur"}' https://api.example.com/v1/users
 ```
+
+No more sprinkling `print()` around your HTTP code or hand-assembling a curl command to reproduce a bug.
+
+## Quickstart
+
+```bash
+pip install httpx-debug     # zero dependencies beyond httpx
+```
+
+```python
+import httpx, httpx_debug
+
+client = httpx.Client()
+httpx_debug.attach(client)              # failing requests now print a paste-able curl
+
+client.post("https://api.example.com/v1/users", json={"name": "mayur"})
+```
+
+Works the same with `httpx.AsyncClient`, and with any library that accepts an httpx client — including the **OpenAI and Anthropic SDKs** (`http_client=`), so you can see exactly what your LLM calls send over the wire.
+
+---
 
 ## Why not curlify?
 
@@ -37,24 +44,6 @@ curl -X POST -H 'Authorization: <redacted>' -H 'Content-Type: application/json' 
 - **Clipboard, even over SSH** — uses `pbcopy`/`xclip`/`wl-copy`/`clip` locally and falls back to the OSC 52 terminal escape, which copies to your *local* clipboard from a remote shell.
 - **Async-first** — works identically with `httpx.Client` and `httpx.AsyncClient`.
 - **Sees exceptions too** — the drop-in `httpx_debug.Client` / `AsyncClient` also capture timeouts and connection errors, not just error status codes.
-
-Works anywhere httpx does — including under the **OpenAI and Anthropic SDKs**, which accept a custom `http_client`. Ever wondered what your LLM call actually sends over the wire?
-
-```python
-import httpx, httpx_debug, openai
-
-http_client = httpx.Client()
-httpx_debug.attach(http_client, on="all")
-client = openai.OpenAI(http_client=http_client)
-```
-
-## Install
-
-```bash
-pip install httpx-debug
-```
-
-Zero dependencies beyond httpx itself.
 
 ## Usage
 
