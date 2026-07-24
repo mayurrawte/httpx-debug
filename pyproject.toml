@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "httpx-debug"
-version = "0.1.1"
+version = "0.2.0"
 description = "Failure-aware curl output for httpx: reproduce any (failing) request as a paste-able, secret-redacted curl command — printed or copied to your clipboard, even over SSH."
 readme = "README.md"
 license = "MIT"
@@ -27,6 +27,9 @@ classifiers = [
     "Typing :: Typed",
 ]
 
+[project.optional-dependencies]
+requests = ["requests>=2.25"]
+
 [project.urls]
 Homepage = "https://github.com/mayurrawte/httpx-debug"
 Repository = "https://github.com/mayurrawte/httpx-debug"
@@ -34,7 +37,14 @@ Issues = "https://github.com/mayurrawte/httpx-debug/issues"
 Changelog = "https://github.com/mayurrawte/httpx-debug/blob/main/CHANGELOG.md"
 
 [dependency-groups]
-dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.6", "mypy>=1.11"]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "requests>=2.25",
+    "types-requests",
+]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

@@ -6,6 +6,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.2.0]
+
+### Added
+- **`requests` support** (optional extra: `pip install 'httpx-debug[requests]'`). `to_curl`, `copy`, `attach`/`detach` auto-detect and accept `requests` objects, and a drop-in `httpx_debug.Session` also captures transport errors (timeouts, connection errors). Same redaction and options as the httpx side.
+
+### Changed
+- `to_curl` / `attach` / `detach` are now polymorphic across httpx and requests; the curl-rendering + redaction core was extracted to a library-neutral module. httpx behavior is unchanged.
+
 ## [0.1.1]
 
 ### Security
@@ -34,6 +42,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Drop-in `Client` / `AsyncClient` subclasses that additionally capture transport errors (timeouts, connection errors).
 - `copy_redact` option — print a redacted command while copying a replayable one to the clipboard.
 
-[Unreleased]: https://github.com/mayurrawte/httpx-debug/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/mayurrawte/httpx-debug/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/mayurrawte/httpx-debug/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/mayurrawte/httpx-debug/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/mayurrawte/httpx-debug/releases/tag/v0.1.0

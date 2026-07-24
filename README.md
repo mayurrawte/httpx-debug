@@ -81,6 +81,29 @@ client = httpx_debug.AsyncClient(base_url="https://api.example.com")
 # behaves exactly like httpx.AsyncClient, plus curl output on any failure
 ```
 
+### Using it with `requests`
+
+`requests` is supported too — install the extra:
+
+```bash
+pip install 'httpx-debug[requests]'
+```
+
+The same functions auto-detect and accept `requests` objects, plus there's a drop-in `Session`:
+
+```python
+import requests, httpx_debug
+
+session = requests.Session()
+httpx_debug.attach(session)                    # curl for 4xx/5xx responses
+httpx_debug.to_curl(prepared_request)          # requests.PreparedRequest → curl
+
+# drop-in Session ALSO captures timeouts / connection errors
+session = httpx_debug.Session()                # then use it like a normal Session
+```
+
+All options (`on`, `copy`, `redact`, redaction rules, …) work identically; the drop-in `Session` uses the same `debug_*`-prefixed kwargs as the httpx drop-ins.
+
 ### Options
 
 | Option | Default | |
@@ -117,7 +140,6 @@ Raw copying is always opt-in — remember clipboard managers keep history.
 
 - pytest plugin: show the curl of the last failed request under the traceback
 - response capture alongside the request
-- `requests` support
 - a Node.js sibling for server-side `fetch`
 
 ## License
