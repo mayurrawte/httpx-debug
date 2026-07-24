@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import sys
-from typing import IO, Any, Dict, Iterable, Optional, Union
+from typing import IO, Any, Dict, Iterable, Optional
 
 import httpx
 
 from httpx_debug import _clipboard
-from httpx_debug._curl import to_curl
+from httpx_debug._curl import is_requests_request, to_curl
 
 _MARKER = "_httpx_debug_hook"
 
@@ -34,7 +34,7 @@ class _Config:
         self.copy_redact = redact if copy_redact is None else copy_redact
 
 
-def _emit(request: httpx.Request, headline: str, config: _Config) -> None:
+def _emit(request: Any, headline: str, config: _Config) -> None:
     curl = to_curl(request, redact=config.redact, redact_headers=config.redact_headers)
     out = config.file if config.file is not None else sys.stderr
     print(f"# httpx-debug: {headline} ← {request.method} {request.url}", file=out)
@@ -54,7 +54,7 @@ def _handle_response(response: httpx.Response, config: _Config) -> None:
 
 
 def attach(
-    client: Union[httpx.Client, httpx.AsyncClient],
+    client: Any,
     *,
     on: str = "error",
     copy: bool = False,
@@ -62,13 +62,13 @@ def attach(
     redact_headers: Optional[Iterable[str]] = None,
     file: Optional[IO[str]] = None,
     copy_redact: Optional[bool] = None,
-) -> Union[httpx.Client, httpx.AsyncClient]:
-    """Install a response event hook that prints (and optionally copies) the
-    curl command for failing requests. Works on httpx.Client and AsyncClient,
-    including clients handed to third-party SDKs.
+) -> Any:
+    """Install a response hook that prints (and optionally copies) the curl
+    command for failing requests. Works on httpx.Client / AsyncClient and on
+    requests.Session, including clients handed to third-party SDKs.
 
-    Event hooks cannot observe transport exceptions (timeouts, DNS failures);
-    use httpx_debug.Client / httpx_debug.AsyncClient for those.
+    Hooks cannot observe transport exceptions (timeouts, DNS failures); use the
+    drop-in httpx_debug.Client / AsyncClient / Session for those.
     """
     config = _Config(
         on=on,
@@ -78,6 +78,11 @@ def attach(
         file=file,
         copy_redact=copy_redact,
     )
+
+    if is_requests_request(client):
+        from httpx_debug import _requests
+
+        return _requests.attach(client, config)
 
     if isinstance(client, httpx.AsyncClient):
 
@@ -96,8 +101,13 @@ def attach(
     return client
 
 
-def detach(client: Union[httpx.Client, httpx.AsyncClient]) -> None:
+def detach(client: Any) -> None:
     """Remove hooks previously installed by attach()."""
+    if is_requests_request(client):
+        from httpx_debug import _requests
+
+        _requests.detach(client)
+        return
     client.event_hooks = {
         name: [fn for fn in fns if not getattr(fn, _MARKER, False)]
         for name, fns in client.event_hooks.items()
